@@ -1,0 +1,61 @@
+def manhattan(state, goal):
+    pos = {}
+    for i in range(3):
+        for j in range(3):
+            pos[goal[i][j]] = (i,j)
+    dist = 0
+    for i in range(3):
+        for j in range(3):
+            val = state[i][j]
+            if val != 0:
+                x,y = pos[val]
+                dist += abs(i-x) + abs(j-y)
+    return dist
+
+def find_blank(state):
+    for i in range(3):
+        for j in range(3):
+            if state[i][j] == 0:
+                return i,j
+
+def get_neighbors(state):
+    neighbors = []
+    x,y = find_blank(state)
+    moves = [(-1,0),(1,0),(0,-1),(0,1)]
+    for dx,dy in moves:
+        nx,ny = x+dx, y+dy
+        if 0<=nx<3 and 0<=ny<3:
+            new_state = [list(row) for row in state]
+            new_state[x][y], new_state[nx][ny] = new_state[nx][ny], new_state[x][y]
+            neighbors.append(tuple(tuple(row) for row in new_state))
+    return neighbors
+
+def hill_climbing(start_state, goal_state):
+    current = start_state
+    depth = 0
+    
+    while current != goal_state:
+        neighbors = get_neighbors(current)
+        best_neighbor = min(neighbors, key=lambda x: manhattan(x, goal_state))
+        if manhattan(best_neighbor, goal_state) >= manhattan(current, goal_state):
+            print("Stuck in local maxima or plateau. No solution found.")
+            return
+        current = best_neighbor
+        depth += 1
+    
+    print("Goal State Reached")
+    print("Depth (Moves):", depth)
+
+start_state = (
+    (1,0,3),
+    (4,2,6),
+    (7,5,8)
+)
+
+goal_state = (
+    (1,2,3),
+    (4,5,6),
+    (7,8,0)
+)
+
+hill_climbing(start_state, goal_state)
